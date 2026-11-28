@@ -6,52 +6,55 @@
   <title>HTML Studio — Zero-Install Visual & Source HTML Editor</title>
   <style>
     /* ==========================================================================
-       CSS VARIABLES & THEME TOKENS (Zero external font/icon CDNs for firewall safety)
+       CSS VARIABLES & THEME TOKENS (GitHub Light default + GitHub Dark toggle)
        ========================================================================== */
     :root {
-      --bg-app: #0f172a;
-      --bg-panel: #1e293b;
-      --bg-elevated: #334155;
-      --bg-hover: #475569;
-      --border-subtle: #334155;
-      --border-strong: #475569;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent-primary: #6366f1;
-      --accent-hover: #4f46e5;
-      --accent-soft: rgba(99, 102, 241, 0.16);
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --code-bg: #0b1120;
-      --code-gutter: #131c31;
-      --code-text: #e2e8f0;
-      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --bg-app: #f6f8fa;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f6f8fa;
+      --bg-hover: #eaeef2;
+      --border-subtle: #d0d7de;
+      --border-strong: #afb8c1;
+      --text-primary: #1f2328;
+      --text-secondary: #57606a;
+      --text-muted: #57606a;
+      --accent-primary: #0969da;
+      --accent-hover: #0550ae;
+      --accent-soft: rgba(9, 105, 218, 0.12);
+      --success: #1f883d;
+      --warning: #9a6700;
+      --danger: #cf222e;
+      --code-bg: #f6f8fa;
+      --code-gutter: #eaeef2;
+      --code-text: #1f2328;
+      --shadow-lg: 0 8px 24px rgba(31, 35, 40, 0.12);
       --radius-sm: 6px;
-      --radius-md: 8px;
+      --radius-md: 6px;
       --radius-lg: 12px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
     }
 
-    body.light-theme {
-      --bg-app: #f1f5f9;
-      --bg-panel: #ffffff;
-      --bg-elevated: #f8fafc;
-      --bg-hover: #e2e8f0;
-      --border-subtle: #cbd5e1;
-      --border-strong: #94a3b8;
-      --text-primary: #0f172a;
-      --text-secondary: #334155;
-      --text-muted: #64748b;
-      --accent-primary: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-soft: rgba(79, 70, 229, 0.12);
-      --code-bg: #f8fafc;
-      --code-gutter: #f1f5f9;
-      --code-text: #1e293b;
-      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+    body.dark-theme {
+      --bg-app: #0d1117;
+      --bg-panel: #161b22;
+      --bg-elevated: #21262d;
+      --bg-hover: #30363d;
+      --border-subtle: #30363d;
+      --border-strong: #484f58;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #8b949e;
+      --accent-primary: #2f81f7;
+      --accent-hover: #1f6feb;
+      --accent-soft: rgba(47, 129, 247, 0.16);
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --code-bg: #0d1117;
+      --code-gutter: #161b22;
+      --code-text: #e6edf3;
+      --shadow-lg: 0 10px 25px -5px rgba(1, 4, 9, 0.75);
     }
 
     * {
@@ -109,11 +112,12 @@
       width: 30px;
       height: 30px;
       border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      color: #fff;
+      background: var(--accent-primary);
+      border: 1px solid var(--accent-hover);
+      color: #ffffff;
       font-family: var(--font-mono);
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .file-pill {
@@ -180,22 +184,22 @@
     }
 
     .btn-success {
-      background-color: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.4);
-      color: #10b981;
+      background-color: rgba(31, 136, 61, 0.12);
+      border-color: rgba(31, 136, 61, 0.35);
+      color: var(--success);
     }
 
     .btn-success:hover {
-      background-color: rgba(16, 185, 129, 0.25);
+      background-color: rgba(31, 136, 61, 0.2);
     }
 
     .btn-danger {
-      color: #f87171;
+      color: var(--danger);
     }
 
     .btn-danger:hover {
-      background-color: rgba(239, 68, 68, 0.15);
-      border-color: rgba(239, 68, 68, 0.4);
+      background-color: rgba(207, 34, 46, 0.1);
+      border-color: rgba(207, 34, 46, 0.35);
     }
 
     .btn.active {
@@ -205,8 +209,8 @@
       font-weight: 600;
     }
 
-    body:not(.light-theme) .btn.active {
-      color: #a5b4fc;
+    body.dark-theme .btn.active {
+      color: #79c0ff;
     }
 
     .btn-icon {
@@ -276,7 +280,7 @@
     }
 
     .mode-pill-drag.active {
-      background-color: #d97706;
+      background-color: var(--warning);
       color: #ffffff;
     }
 
@@ -380,8 +384,8 @@
     /* Visual Editor Frame Container */
     .visual-stage {
       flex: 1;
-      background-color: #cbd5e1;
-      background-image: radial-gradient(#94a3b8 1px, transparent 1px);
+      background-color: #f6f8fa;
+      background-image: radial-gradient(#d0d7de 1px, transparent 1px);
       background-size: 16px 16px;
       padding: 16px;
       display: flex;
@@ -390,9 +394,9 @@
       position: relative;
     }
 
-    body:not(.light-theme) .visual-stage {
+    body.dark-theme .visual-stage {
       background-color: #090d16;
-      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-image: radial-gradient(#21262d 1px, transparent 1px);
     }
 
     .iframe-wrapper {
@@ -477,13 +481,17 @@
     .drop-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(246, 248, 250, 0.88);
       backdrop-filter: blur(4px);
       z-index: 100;
       display: none;
       align-items: center;
       justify-content: center;
       padding: 24px;
+    }
+
+    body.dark-theme .drop-overlay {
+      background: rgba(13, 17, 23, 0.88);
     }
 
     .drop-overlay.visible {
@@ -498,7 +506,7 @@
       border-radius: var(--radius-lg);
       background-color: var(--bg-panel);
       text-align: center;
-      color: #f8fafc;
+      color: var(--text-primary);
       box-shadow: var(--shadow-lg);
     }
 
@@ -637,9 +645,9 @@
     .toast {
       padding: 10px 16px;
       border-radius: var(--radius-md);
-      background-color: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
       border-left: 4px solid var(--accent-primary);
       box-shadow: var(--shadow-lg);
       font-size: 13px;
@@ -832,7 +840,7 @@
        ======================================================================== -->
   <div class="drop-overlay" id="fileDropOverlay">
     <div class="drop-box">
-      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.8" style="margin:0 auto;">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#0969da" stroke-width="1.8" style="margin:0 auto;">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
         <polyline points="17 8 12 3 7 8"/>
         <line x1="12" y1="3" x2="12" y2="15"/>
@@ -1125,26 +1133,26 @@
             outline: none;
           }
           .__studio-selected__ {
-            outline: 2px solid #6366f1 !important;
+            outline: 2px solid #0969da !important;
             outline-offset: 2px !important;
           }
           body[data-studio-mode="drag"] * {
             user-select: none !important;
           }
           body[data-studio-mode="drag"] .__studio-draggable__:hover {
-            outline: 2px dashed #f59e0b !important;
+            outline: 2px dashed #9a6700 !important;
             outline-offset: 2px !important;
             cursor: grab !important;
           }
           .__studio-dragging__ {
             opacity: 0.42 !important;
-            outline: 2px dashed #6366f1 !important;
+            outline: 2px dashed #0969da !important;
           }
           .__studio-drop-before__ {
-            box-shadow: 0 -4px 0 0 #10b981 !important;
+            box-shadow: 0 -4px 0 0 #1f883d !important;
           }
           .__studio-drop-after__ {
-            box-shadow: 0 4px 0 0 #10b981 !important;
+            box-shadow: 0 4px 0 0 #1f883d !important;
           }
         `;
         doc.head.appendChild(style);
@@ -1806,9 +1814,9 @@
         }
       });
 
-      // Light / Dark Theme Toggle
+      // Theme Toggle (GitHub Light default <-> GitHub Dark)
       document.getElementById('btnThemeToggle').addEventListener('click', () => {
-        document.body.classList.toggle('light-theme');
+        document.body.classList.toggle('dark-theme');
       });
 
       // ======================================================================
