@@ -2,6 +2,909 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Studio — Zero-Install Visual & Source HTML Editor</title>
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME TOKENS (Zero external font/icon CDNs for firewall safety)
+       ========================================================================== */
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-elevated: #334155;
+      --bg-hover: #475569;
+      --border-subtle: #334155;
+      --border-strong: #475569;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-primary: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --code-bg: #0b1120;
+      --code-gutter: #131c31;
+      --code-text: #e2e8f0;
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body.light-theme {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border-subtle: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-primary: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --code-bg: #f8fafc;
+      --code-gutter: #f1f5f9;
+      --code-text: #1e293b;
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       APP SHELL LAYOUT
+       ========================================================================== */
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-success {
+      background-color: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #10b981;
+    }
+
+    .btn-success:hover {
+      background-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-danger {
+      color: #f87171;
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .btn.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+
+    body:not(.light-theme) .btn.active {
+      color: #a5b4fc;
+    }
+
+    .btn-icon {
+      padding: 7px 9px;
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 22px;
+      background-color: var(--border-subtle);
+      margin: 0 2px;
+    }
+
+    /* ==========================================================================
+       SECONDARY FORMATTING & MODE TOOLBAR
+       ========================================================================== */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background-color: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .segmented-control {
+      display: inline-flex;
+      background-color: var(--bg-app);
+      padding: 3px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .segmented-btn {
+      padding: 5px 11px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .segmented-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .segmented-btn.active {
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    }
+
+    .mode-pill-drag.active {
+      background-color: #d97706;
+      color: #ffffff;
+    }
+
+    .tool-btn {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE (VISUAL CANVAS + SOURCE CODE PANE)
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      flex: 1;
+      position: relative;
+    }
+
+    .pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 14px;
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .pane-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--success);
+    }
+
+    .status-dot.drag {
+      background-color: var(--warning);
+    }
+
+    /* Split Resizer */
+    .resizer {
+      width: 6px;
+      background-color: var(--border-subtle);
+      cursor: col-resize;
+      transition: background-color 0.15s;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .resizer:hover, .resizer.dragging {
+      background-color: var(--accent-primary);
+    }
+
+    /* Visual Editor Frame Container */
+    .visual-stage {
+      flex: 1;
+      background-color: #cbd5e1;
+      background-image: radial-gradient(#94a3b8 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body:not(.light-theme) .visual-stage {
+      background-color: #090d16;
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+    }
+
+    .iframe-wrapper {
+      flex: 1;
+      width: 100%;
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+    }
+
+    iframe#visualFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* Code Editor Pane */
+    .code-pane {
+      background-color: var(--code-bg);
+    }
+
+    .code-editor-container {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .line-numbers {
+      width: 48px;
+      padding: 14px 8px 14px 4px;
+      background-color: var(--code-gutter);
+      color: var(--text-muted);
+      text-align: right;
+      user-select: none;
+      overflow: hidden;
+      border-right: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.6;
+      flex-shrink: 0;
+    }
+
+    textarea#codeEditor {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      border: none;
+      outline: none;
+      resize: none;
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.6;
+      tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    /* View Mode Visibility States */
+    .workspace.mode-visual .code-pane,
+    .workspace.mode-visual .resizer {
+      display: none;
+    }
+
+    .workspace.mode-code .visual-pane,
+    .workspace.mode-code .resizer {
+      display: none;
+    }
+
+    /* ==========================================================================
+       FILE DROP OVERLAY (Global Drag & Drop onto window)
+       ========================================================================== */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .drop-overlay.visible {
+      display: flex;
+    }
+
+    .drop-box {
+      max-width: 480px;
+      width: 100%;
+      padding: 40px 28px;
+      border: 2px dashed var(--accent-primary);
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-panel);
+      text-align: center;
+      color: #f8fafc;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .drop-box h2 {
+      font-size: 20px;
+      margin: 12px 0 6px;
+    }
+
+    .drop-box p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ==========================================================================
+       EMPTY WELCOME BANNER (Floating quick start bar when untouched)
+       ========================================================================== */
+    .quick-drop-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-panel);
+      border: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       MODAL DIALOGS (Paste Raw HTML & Link Editor)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 640px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-header h3 {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      height: 260px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--code-bg);
+      color: var(--code-text);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .modal-textarea:focus, .modal-input:focus {
+      border-color: var(--accent-primary);
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 120;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-left: 4px solid var(--accent-primary);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.2s ease-out;
+    }
+
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    @keyframes slideIn {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 860px) {
+      .workspace.mode-split {
+        flex-direction: column;
+      }
+      .resizer {
+        width: 100%;
+        height: 6px;
+        cursor: row-resize;
+      }
+      .brand span.subtitle {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ======================================================================
+         TOP HEADER: FILE IMPORT, DOCUMENT NAME & LIBRARY-FRIENDLY EXPORT
+         ====================================================================== -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">&lt;/&gt;</div>
+        <div>
+          <span>HTML Studio</span>
+          <span class="subtitle" style="font-weight:400; color:var(--text-muted); font-size:12px; margin-left:6px;">Visual + Source Editor</span>
+        </div>
+        <span class="file-pill" id="fileNameBadge" title="Current working file">sample-page.html</span>
+      </div>
+
+      <div class="header-actions">
+        <!-- Hidden native file input -->
+        <input type="file" id="fileInput" accept=".html,.htm,text/html" style="display:none">
+
+        <button class="btn" id="btnOpenFile" title="Choose an .html or .htm file from your computer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Open HTML
+        </button>
+
+        <button class="btn" id="btnPasteModal" title="Paste raw HTML code directly if file uploads are blocked">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+          Paste HTML
+        </button>
+
+        <button class="btn" id="btnLoadSample" title="Reset to sample starter page">
+          Sample
+        </button>
+
+        <div class="divider-v"></div>
+
+        <button class="btn btn-success" id="btnCopyHtml" title="Copy complete HTML source code to clipboard (ideal if downloads are blocked)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy HTML
+        </button>
+
+        <button class="btn btn-primary" id="btnDownloadHtml" title="Download modified .html file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download .html
+        </button>
+
+        <button class="btn btn-icon" id="btnNewTab" title="Open clean live preview in a new browser tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </button>
+
+        <button class="btn btn-icon" id="btnThemeToggle" title="Toggle Light / Dark UI Theme">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         SECONDARY TOOLBAR: VIEW SWITCHER, INTERACTION MODE & FORMATTING
+         ====================================================================== -->
+    <div class="toolbar">
+      <!-- View Mode Switcher -->
+      <div class="toolbar-group">
+        <div class="segmented-control" role="group" aria-label="Editor View Mode">
+          <button class="segmented-btn" data-view="visual" id="viewVisualBtn">Visual Edit</button>
+          <button class="segmented-btn active" data-view="split" id="viewSplitBtn">Split View</button>
+          <button class="segmented-btn" data-view="code" id="viewCodeBtn">Code Only</button>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <!-- Text Edit vs Drag Reorder Switch -->
+        <div class="segmented-control" role="group" aria-label="Canvas Interaction Mode">
+          <button class="segmented-btn active" id="modeTextBtn" title="Click anywhere on the page to edit text inline">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+            Text Edit Mode
+          </button>
+          <button class="segmented-btn mode-pill-drag" id="modeDragBtn" title="Drag and drop blocks to reorder elements visually">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            Drag Reorder Mode
+          </button>
+        </div>
+      </div>
+
+      <!-- Rich Formatting & Block Manipulation Tools -->
+      <div class="toolbar-group" id="formattingTools">
+        <button class="tool-btn" data-cmd="bold" title="Bold (Ctrl/Cmd + B)"><strong>B</strong></button>
+        <button class="tool-btn" data-cmd="italic" title="Italic (Ctrl/Cmd + I)"><em>I</em></button>
+        <button class="tool-btn" data-cmd="underline" title="Underline (Ctrl/Cmd + U)"><u>U</u></button>
+
+        <div class="divider-v"></div>
+
+        <button class="tool-btn" id="btnToggleHeading" title="Cycle selected block between Paragraph, H1, H2, H3">H1/P</button>
+        <button class="tool-btn" id="btnInsertLink" title="Add or edit hyperlink on selected text">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          Link
+        </button>
+
+        <div class="divider-v"></div>
+
+        <button class="tool-btn" id="btnMoveUp" title="Move selected block up">↑ Up</button>
+        <button class="tool-btn" id="btnMoveDown" title="Move selected block down">↓ Down</button>
+        <button class="tool-btn" id="btnDuplicateBlock" title="Duplicate selected block">Duplicate</button>
+        <button class="tool-btn btn-danger" id="btnDeleteBlock" title="Delete selected block">Delete</button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         MAIN SPLIT WORKSPACE
+         ====================================================================== -->
+    <main class="workspace mode-split" id="workspace">
+      <!-- LEFT / TOP: VISUAL INTERACTIVE CANVAS -->
+      <section class="pane visual-pane" id="visualPane">
+        <div class="pane-header">
+          <span>Visual Canvas</span>
+          <span class="pane-status" id="canvasStatusBadge">
+            <span class="status-dot" id="canvasStatusDot"></span>
+            <span id="canvasStatusText">Text Edit Active — Click any text to type</span>
+          </span>
+        </div>
+
+        <div class="visual-stage">
+          <div class="quick-drop-strip" id="dropStrip">
+            <span><strong>Tip:</strong> Drag &amp; drop any <code>.html</code> file anywhere on this window to open it, or click text below to edit live.</span>
+            <button class="btn" style="padding:3px 8px; min-height:24px; font-size:11px;" id="btnDismissStrip">Hide</button>
+          </div>
+
+          <div class="iframe-wrapper">
+            <iframe id="visualFrame" title="Visual HTML Editor Canvas"></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- DRAGGABLE SPLIT RESIZER -->
+      <div class="resizer" id="splitResizer" title="Drag to resize panes"></div>
+
+      <!-- RIGHT / BOTTOM: LIVE RAW HTML SOURCE CODE EDITOR -->
+      <section class="pane code-pane" id="codePane">
+        <div class="pane-header">
+          <span>Raw HTML Source Code</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="charCountLabel" style="font-weight:400; text-transform:none;">0 chars</span>
+            <button class="btn" id="btnFormatCode" style="padding:2px 8px; min-height:22px; font-size:11px;" title="Clean up HTML indentation">Format HTML</button>
+          </div>
+        </div>
+
+        <div class="code-editor-container">
+          <div class="line-numbers" id="lineNumbers">1</div>
+          <textarea id="codeEditor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Paste or type raw HTML code here..."></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       FULL-WINDOW FILE DRAG & DROP OVERLAY
+       ======================================================================== -->
+  <div class="drop-overlay" id="fileDropOverlay">
+    <div class="drop-box">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.8" style="margin:0 auto;">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <h2>Drop your HTML file to open</h2>
+      <p>Works offline in-browser. No files are uploaded to any server.</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: PASTE RAW HTML
+       ======================================================================== -->
+  <div class="modal-backdrop" id="pasteModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Paste Raw HTML Source</h3>
+        <button class="btn btn-icon" id="btnClosePasteModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--text-secondary);">
+          If your machine blocks file pickers or TextEdit opens HTML as rich text, paste your raw HTML markup below:
+        </p>
+        <textarea class="modal-textarea" id="pasteTextarea" placeholder="<!DOCTYPE html>&#10;<html>&#10;  <body>&#10;    <h1>Hello World</h1>&#10;  </body>&#10;</html>"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnCancelPaste">Cancel</button>
+        <button class="btn btn-primary" id="btnConfirmPaste">Load into Editor</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: LINK EDITOR (Replaces window.prompt for sandboxed reliability)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="linkModal">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Insert / Edit Link</h3>
+        <button class="btn btn-icon" id="btnCloseLinkModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label style="font-size:12.5px; font-weight:600; color:var(--text-secondary);" for="linkUrlInput">Target URL (https://...)</label>
+        <input type="url" class="modal-input" id="linkUrlInput" placeholder="https://example.com">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="btnRemoveLink" style="margin-right:auto;">Unlink</button>
+        <button class="btn" id="btnCancelLink">Cancel</button>
+        <button class="btn btn-primary" id="btnApplyLink">Apply Link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST CONTAINER
+       ======================================================================== -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /**
+     * HTML Studio — Client-Side Visual & Raw Source HTML Editor
+     * Built with zero external dependencies for locked-down library computers & macOS.
+     */
+    (function () {
+      'use strict';
+
+      // ======================================================================
+      // 1. SAMPLE STARTER HTML TEMPLATE
+      // ======================================================================
+      const SAMPLE_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
   <title>Community Workshop Flyer</title>
   <style>
     body {
@@ -83,5 +986,838 @@
   <footer>
     <p>Edited in-browser with HTML Studio • Zero installation required.</p>
   </footer>
+</body>
+</html>`;
+
+      // ======================================================================
+      // 2. APPLICATION STATE & DOM REFERENCES
+      // ======================================================================
+      const state = {
+        fileName: 'sample-page.html',
+        rawHtml: SAMPLE_HTML,
+        viewMode: 'split',       // 'visual' | 'split' | 'code'
+        interactionMode: 'text', // 'text' | 'drag'
+        selectedBlock: null,     // Reference to currently active block inside iframe
+        draggedBlock: null,      // Reference to block currently being dragged
+        savedRange: null,        // Saved selection range for link modal
+        isSyncingFromVisual: false,
+        isSyncingFromCode: false
+      };
+
+      const dom = {
+        workspace: document.getElementById('workspace'),
+        visualPane: document.getElementById('visualPane'),
+        codePane: document.getElementById('codePane'),
+        splitResizer: document.getElementById('splitResizer'),
+        visualFrame: document.getElementById('visualFrame'),
+        codeEditor: document.getElementById('codeEditor'),
+        lineNumbers: document.getElementById('lineNumbers'),
+        charCountLabel: document.getElementById('charCountLabel'),
+        fileNameBadge: document.getElementById('fileNameBadge'),
+        fileInput: document.getElementById('fileInput'),
+        fileDropOverlay: document.getElementById('fileDropOverlay'),
+        canvasStatusDot: document.getElementById('canvasStatusDot'),
+        canvasStatusText: document.getElementById('canvasStatusText'),
+        pasteModal: document.getElementById('pasteModal'),
+        pasteTextarea: document.getElementById('pasteTextarea'),
+        linkModal: document.getElementById('linkModal'),
+        linkUrlInput: document.getElementById('linkUrlInput'),
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      // Block-level tags eligible for visual selection and drag-and-drop reordering
+      const BLOCK_SELECTOR = 'section, article, header, footer, nav, aside, div, p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, table, figure, hr';
+
+      // ======================================================================
+      // 3. TOAST NOTIFICATIONS
+      // ======================================================================
+      function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.textContent = message;
+        dom.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 220);
+        }, 3000);
+      }
+
+      // ======================================================================
+      // 4. CODE EDITOR LINE NUMBERS & SYNCHRONIZATION
+      // ======================================================================
+      function updateCodeMetrics() {
+        const val = dom.codeEditor.value;
+        const lines = val.split('\n').length;
+        let nums = '';
+        for (let i = 1; i <= lines; i++) {
+          nums += i + '\n';
+        }
+        dom.lineNumbers.textContent = nums;
+        dom.charCountLabel.textContent = `${val.length.toLocaleString()} chars · ${lines} lines`;
+      }
+
+      dom.codeEditor.addEventListener('scroll', () => {
+        dom.lineNumbers.scrollTop = dom.codeEditor.scrollTop;
+      });
+
+      // Support Tab key indentation inside raw code textarea
+      dom.codeEditor.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = dom.codeEditor.selectionStart;
+          const end = dom.codeEditor.selectionEnd;
+          dom.codeEditor.value = dom.codeEditor.value.substring(0, start) + '  ' + dom.codeEditor.value.substring(end);
+          dom.codeEditor.selectionStart = dom.codeEditor.selectionEnd = start + 2;
+          handleCodeInput();
+        }
+      });
+
+      let codeDebounceTimer = null;
+      function handleCodeInput() {
+        updateCodeMetrics();
+        if (state.isSyncingFromVisual) return;
+
+        clearTimeout(codeDebounceTimer);
+        codeDebounceTimer = setTimeout(() => {
+          state.isSyncingFromCode = true;
+          state.rawHtml = dom.codeEditor.value;
+          renderVisualCanvas(state.rawHtml);
+          state.isSyncingFromCode = false;
+        }, 280);
+      }
+
+      dom.codeEditor.addEventListener('input', handleCodeInput);
+
+      // ======================================================================
+      // 5. VISUAL IFRAME CANVAS RENDERING & EDITOR INJECTION
+      // ======================================================================
+      function renderVisualCanvas(htmlString) {
+        const doc = dom.visualFrame.contentDocument || dom.visualFrame.contentWindow.document;
+        state.selectedBlock = null;
+        state.draggedBlock = null;
+
+        doc.open();
+        doc.write(htmlString);
+        doc.close();
+
+        // Inject non-destructive editor helper stylesheet (stripped during export)
+        injectEditorHelpers(doc);
+        applyInteractionModeToIframe();
+      }
+
+      function injectEditorHelpers(doc) {
+        if (!doc || !doc.head) return;
+
+        const existingStyle = doc.getElementById('__html_studio_editor_styles__');
+        if (existingStyle) existingStyle.remove();
+
+        const style = doc.createElement('style');
+        style.id = '__html_studio_editor_styles__';
+        style.textContent = `
+          /* Editor-only visual highlights (automatically stripped on export) */
+          body {
+            min-height: 85vh;
+            cursor: default;
+          }
+          body[data-studio-mode="text"] [contenteditable="true"]:focus {
+            outline: none;
+          }
+          .__studio-selected__ {
+            outline: 2px solid #6366f1 !important;
+            outline-offset: 2px !important;
+          }
+          body[data-studio-mode="drag"] * {
+            user-select: none !important;
+          }
+          body[data-studio-mode="drag"] .__studio-draggable__:hover {
+            outline: 2px dashed #f59e0b !important;
+            outline-offset: 2px !important;
+            cursor: grab !important;
+          }
+          .__studio-dragging__ {
+            opacity: 0.42 !important;
+            outline: 2px dashed #6366f1 !important;
+          }
+          .__studio-drop-before__ {
+            box-shadow: 0 -4px 0 0 #10b981 !important;
+          }
+          .__studio-drop-after__ {
+            box-shadow: 0 4px 0 0 #10b981 !important;
+          }
+        `;
+        doc.head.appendChild(style);
+
+        attachIframeEvents(doc);
+      }
+
+      function attachIframeEvents(doc) {
+        const body = doc.body;
+        if (!body) return;
+
+        // Prevent links & form buttons from navigating away inside the editor
+        doc.addEventListener('click', (e) => {
+          const anchor = e.target.closest('a');
+          if (anchor) {
+            e.preventDefault();
+          }
+          if (e.target.closest('button, input[type="submit"]')) {
+            e.preventDefault();
+          }
+
+          // Track currently selected block element
+          const block = findClosestEditableBlock(e.target, body);
+          setSelectedBlock(doc, block);
+        }, true);
+
+        // Sync changes back to code editor when typing in Text Edit Mode
+        body.addEventListener('input', () => {
+          syncVisualToCode();
+        });
+
+        // Keyboard shortcuts inside iframe
+        doc.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            downloadHtmlFile();
+          }
+        });
+
+        // Drag-and-drop reordering handlers inside iframe
+        setupIframeDragAndDrop(doc, body);
+      }
+
+      function findClosestEditableBlock(target, body) {
+        if (!target || target === body || target === body.parentElement) return null;
+        const candidate = target.closest(BLOCK_SELECTOR);
+        if (!candidate || candidate === body) return null;
+        return candidate;
+      }
+
+      function setSelectedBlock(doc, blockEl) {
+        doc.querySelectorAll('.__studio-selected__').forEach((el) => {
+          el.classList.remove('__studio-selected__');
+        });
+        state.selectedBlock = blockEl;
+        if (blockEl) {
+          blockEl.classList.add('__studio-selected__');
+        }
+      }
+
+      function applyInteractionModeToIframe() {
+        const doc = dom.visualFrame.contentDocument;
+        if (!doc || !doc.body) return;
+        const body = doc.body;
+
+        body.setAttribute('data-studio-mode', state.interactionMode);
+
+        // Clear any leftover drag states
+        doc.querySelectorAll('.__studio-draggable__').forEach((el) => {
+          el.classList.remove('__studio-draggable__');
+          el.removeAttribute('draggable');
+        });
+        clearDropIndicators(doc);
+
+        if (state.interactionMode === 'text') {
+          body.setAttribute('contenteditable', 'true');
+          dom.canvasStatusDot.classList.remove('drag');
+          dom.canvasStatusText.textContent = 'Text Edit Active — Click any text to type';
+        } else {
+          body.removeAttribute('contenteditable');
+          dom.canvasStatusDot.classList.add('drag');
+          dom.canvasStatusText.textContent = 'Drag Reorder Active — Drag blocks to rearrange';
+
+          // Mark meaningful block elements as draggable
+          body.querySelectorAll(BLOCK_SELECTOR).forEach((el) => {
+            if (el !== body) {
+              el.classList.add('__studio-draggable__');
+              el.setAttribute('draggable', 'true');
+            }
+          });
+        }
+      }
+
+      // ======================================================================
+      // 6. DRAG-AND-DROP BLOCK REORDERING INSIDE CANVAS
+      // ======================================================================
+      function clearDropIndicators(doc) {
+        doc.querySelectorAll('.__studio-drop-before__, .__studio-drop-after__').forEach((el) => {
+          el.classList.remove('__studio-drop-before__', '__studio-drop-after__');
+        });
+      }
+
+      function setupIframeDragAndDrop(doc, body) {
+        let dropPosition = 'after'; // 'before' | 'after'
+        let currentDropTarget = null;
+
+        body.addEventListener('dragstart', (e) => {
+          if (state.interactionMode !== 'drag') return;
+          const block = findClosestEditableBlock(e.target, body);
+          if (!block) {
+            e.preventDefault();
+            return;
+          }
+          state.draggedBlock = block;
+          setSelectedBlock(doc, block);
+          block.classList.add('__studio-dragging__');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', 'studio-block');
+          }
+        });
+
+        body.addEventListener('dragover', (e) => {
+          if (state.interactionMode !== 'drag' || !state.draggedBlock) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+
+          const target = findClosestEditableBlock(e.target, body);
+          clearDropIndicators(doc);
+
+          if (!target || target === state.draggedBlock || state.draggedBlock.contains(target)) {
+            currentDropTarget = null;
+            return;
+          }
+
+          currentDropTarget = target;
+          const rect = target.getBoundingClientRect();
+          const midpoint = rect.top + rect.height / 2;
+          if (e.clientY < midpoint) {
+            dropPosition = 'before';
+            target.classList.add('__studio-drop-before__');
+          } else {
+            dropPosition = 'after';
+            target.classList.add('__studio-drop-after__');
+          }
+        });
+
+        body.addEventListener('dragleave', (e) => {
+          if (e.target === body) {
+            clearDropIndicators(doc);
+          }
+        });
+
+        body.addEventListener('drop', (e) => {
+          if (state.interactionMode !== 'drag' || !state.draggedBlock) return;
+          e.preventDefault();
+          clearDropIndicators(doc);
+
+          if (currentDropTarget && currentDropTarget !== state.draggedBlock && !state.draggedBlock.contains(currentDropTarget)) {
+            if (dropPosition === 'before') {
+              currentDropTarget.parentNode.insertBefore(state.draggedBlock, currentDropTarget);
+            } else {
+              currentDropTarget.parentNode.insertBefore(state.draggedBlock, currentDropTarget.nextSibling);
+            }
+            syncVisualToCode();
+            showToast('Block reordered', 'success');
+          }
+        });
+
+        body.addEventListener('dragend', () => {
+          if (state.draggedBlock) {
+            state.draggedBlock.classList.remove('__studio-dragging__');
+          }
+          clearDropIndicators(doc);
+          state.draggedBlock = null;
+          currentDropTarget = null;
+        });
+      }
+
+      // ======================================================================
+      // 7. CLEAN SERIALIZATION (VISUAL -> RAW HTML SOURCE)
+      // ======================================================================
+      function getCleanHtmlFromVisual() {
+        const doc = dom.visualFrame.contentDocument;
+        if (!doc || !doc.documentElement) return state.rawHtml;
+
+        // Clone the document so we never disrupt live editor state
+        const clone = doc.documentElement.cloneNode(true);
+
+        // Remove editor-injected helper <style>
+        const helperStyle = clone.querySelector('#__html_studio_editor_styles__');
+        if (helperStyle) helperStyle.remove();
+
+        // Clean editor attributes and helper classes from body and descendants
+        const cloneBody = clone.querySelector('body');
+        if (cloneBody) {
+          cloneBody.removeAttribute('contenteditable');
+          cloneBody.removeAttribute('data-studio-mode');
+        }
+
+        const helperClasses = [
+          '__studio-selected__',
+          '__studio-draggable__',
+          '__studio-dragging__',
+          '__studio-drop-before__',
+          '__studio-drop-after__'
+        ];
+
+        clone.querySelectorAll('*').forEach((el) => {
+          helperClasses.forEach((cls) => el.classList.remove(cls));
+          if (el.getAttribute('class') === '') {
+            el.removeAttribute('class');
+          }
+          if (el.getAttribute('draggable') === 'true') {
+            el.removeAttribute('draggable');
+          }
+        });
+
+        // Preserve DOCTYPE if present
+        let doctypeStr = '<!DOCTYPE html>\n';
+        if (doc.doctype) {
+          doctypeStr = `<!DOCTYPE ${doc.doctype.name}` +
+            (doc.doctype.publicId ? ` PUBLIC "${doc.doctype.publicId}"` : '') +
+            (doc.doctype.systemId ? ` "${doc.doctype.systemId}"` : '') +
+            '>\n';
+        }
+
+        return doctypeStr + clone.outerHTML;
+      }
+
+      function syncVisualToCode() {
+        if (state.isSyncingFromCode) return;
+        state.isSyncingFromVisual = true;
+        const cleanHtml = getCleanHtmlFromVisual();
+        state.rawHtml = cleanHtml;
+        dom.codeEditor.value = cleanHtml;
+        updateCodeMetrics();
+        state.isSyncingFromVisual = false;
+      }
+
+      // ======================================================================
+      // 8. SIMPLE HTML PRETTIER / FORMATTER
+      // ======================================================================
+      function formatHtmlString(html) {
+        const tab = '  ';
+        let result = '';
+        let indent = '';
+        const tokens = html.replace(/>\s+</g, '><').split(/(<[^>]+>)/g).filter(Boolean);
+
+        const voidTags = /^<(area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr|!DOCTYPE)/i;
+        const closingTag = /^<\//;
+        const selfClosing = /\/>$/;
+
+        tokens.forEach((token) => {
+          if (closingTag.test(token)) {
+            indent = indent.slice(tab.length);
+            result += indent + token + '\n';
+          } else if (token.startsWith('<')) {
+            result += indent + token + '\n';
+            if (!voidTags.test(token) && !selfClosing.test(token) && !token.startsWith('<!--')) {
+              indent += tab;
+            }
+          } else {
+            const trimmed = token.trim();
+            if (trimmed) {
+              result += indent + trimmed + '\n';
+            }
+          }
+        });
+
+        return result.trim();
+      }
+
+      // ======================================================================
+      // 9. FORMATTING & BLOCK MANIPULATION ACTIONS
+      // ======================================================================
+      function execIframeCommand(command, value = null) {
+        const doc = dom.visualFrame.contentDocument;
+        const win = dom.visualFrame.contentWindow;
+        if (!doc || !win) return;
+
+        if (state.interactionMode !== 'text') {
+          setInteractionMode('text');
+        }
+
+        win.focus();
+        doc.execCommand(command, false, value);
+        syncVisualToCode();
+      }
+
+      // Bold, Italic, Underline buttons
+      document.querySelectorAll('[data-cmd]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          execIframeCommand(btn.getAttribute('data-cmd'));
+        });
+      });
+
+      // Toggle Heading / Paragraph on selected block
+      document.getElementById('btnToggleHeading').addEventListener('click', () => {
+        const doc = dom.visualFrame.contentDocument;
+        if (!doc) return;
+        const block = state.selectedBlock;
+        if (!block) {
+          showToast('Click a paragraph or heading in the visual canvas first', 'warning');
+          return;
+        }
+        const cycle = { P: 'H1', H1: 'H2', H2: 'H3', H3: 'P' };
+        const nextTag = cycle[block.tagName] || 'H2';
+        const replacement = doc.createElement(nextTag);
+        replacement.innerHTML = block.innerHTML;
+        if (block.className) replacement.className = block.className;
+        block.parentNode.replaceChild(replacement, block);
+        setSelectedBlock(doc, replacement);
+        syncVisualToCode();
+        showToast(`Converted block to <${nextTag.toLowerCase()}>`);
+      });
+
+      // Link Modal Handling
+      document.getElementById('btnInsertLink').addEventListener('click', () => {
+        const doc = dom.visualFrame.contentDocument;
+        const win = dom.visualFrame.contentWindow;
+        if (!doc || !win) return;
+
+        const sel = win.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          state.savedRange = sel.getRangeAt(0).cloneRange();
+        } else {
+          state.savedRange = null;
+        }
+
+        const anchor = state.selectedBlock ? state.selectedBlock.closest('a') || state.selectedBlock.querySelector('a') : null;
+        dom.linkUrlInput.value = anchor ? anchor.getAttribute('href') || 'https://' : 'https://';
+        dom.linkModal.classList.add('open');
+        setTimeout(() => dom.linkUrlInput.focus(), 50);
+      });
+
+      function closeLinkModal() {
+        dom.linkModal.classList.remove('open');
+      }
+
+      document.getElementById('btnCloseLinkModal').addEventListener('click', closeLinkModal);
+      document.getElementById('btnCancelLink').addEventListener('click', closeLinkModal);
+
+      document.getElementById('btnApplyLink').addEventListener('click', () => {
+        const url = dom.linkUrlInput.value.trim();
+        const doc = dom.visualFrame.contentDocument;
+        const win = dom.visualFrame.contentWindow;
+        if (url && doc && win) {
+          win.focus();
+          if (state.savedRange) {
+            const sel = win.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(state.savedRange);
+          }
+          doc.execCommand('createLink', false, url);
+          syncVisualToCode();
+          showToast('Hyperlink applied', 'success');
+        }
+        closeLinkModal();
+      });
+
+      document.getElementById('btnRemoveLink').addEventListener('click', () => {
+        execIframeCommand('unlink');
+        closeLinkModal();
+        showToast('Hyperlink removed');
+      });
+
+      // Move Selected Block Up / Down
+      document.getElementById('btnMoveUp').addEventListener('click', () => {
+        const block = state.selectedBlock;
+        if (!block || !block.previousElementSibling) {
+          showToast('Select a block that can move up', 'warning');
+          return;
+        }
+        block.parentNode.insertBefore(block, block.previousElementSibling);
+        syncVisualToCode();
+      });
+
+      document.getElementById('btnMoveDown').addEventListener('click', () => {
+        const block = state.selectedBlock;
+        if (!block || !block.nextElementSibling) {
+          showToast('Select a block that can move down', 'warning');
+          return;
+        }
+        block.parentNode.insertBefore(block.nextElementSibling, block);
+        syncVisualToCode();
+      });
+
+      // Duplicate Selected Block
+      document.getElementById('btnDuplicateBlock').addEventListener('click', () => {
+        const doc = dom.visualFrame.contentDocument;
+        const block = state.selectedBlock;
+        if (!doc || !block) {
+          showToast('Click a block in the visual canvas to duplicate it', 'warning');
+          return;
+        }
+        const copy = block.cloneNode(true);
+        copy.classList.remove('__studio-selected__');
+        block.parentNode.insertBefore(copy, block.nextSibling);
+        setSelectedBlock(doc, copy);
+        applyInteractionModeToIframe();
+        syncVisualToCode();
+        showToast('Block duplicated', 'success');
+      });
+
+      // Delete Selected Block
+      document.getElementById('btnDeleteBlock').addEventListener('click', () => {
+        const block = state.selectedBlock;
+        if (!block) {
+          showToast('Click a block in the visual canvas to delete it', 'warning');
+          return;
+        }
+        block.remove();
+        state.selectedBlock = null;
+        syncVisualToCode();
+        showToast('Block deleted');
+      });
+
+      // ======================================================================
+      // 10. VIEW MODES, INTERACTION MODES & SPLIT RESIZER
+      // ======================================================================
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        dom.workspace.className = `workspace mode-${mode}`;
+        document.querySelectorAll('[data-view]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-view') === mode);
+        });
+        // Reset flex proportions when switching views
+        dom.visualPane.style.flex = '1';
+        dom.codePane.style.flex = '1';
+      }
+
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        btn.addEventListener('click', () => setViewMode(btn.getAttribute('data-view')));
+      });
+
+      function setInteractionMode(mode) {
+        state.interactionMode = mode;
+        document.getElementById('modeTextBtn').classList.toggle('active', mode === 'text');
+        document.getElementById('modeDragBtn').classList.toggle('active', mode === 'drag');
+        applyInteractionModeToIframe();
+      }
+
+      document.getElementById('modeTextBtn').addEventListener('click', () => setInteractionMode('text'));
+      document.getElementById('modeDragBtn').addEventListener('click', () => setInteractionMode('drag'));
+
+      // Split Pane Drag Resizer
+      let isResizing = false;
+      dom.splitResizer.addEventListener('mousedown', () => {
+        isResizing = true;
+        dom.splitResizer.classList.add('dragging');
+        dom.visualFrame.style.pointerEvents = 'none';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const rect = dom.workspace.getBoundingClientRect();
+        const isVertical = window.innerWidth <= 860;
+        if (isVertical) {
+          const offset = Math.max(120, Math.min(rect.height - 120, e.clientY - rect.top));
+          const pct = (offset / rect.height) * 100;
+          dom.visualPane.style.flex = `0 0 ${pct}%`;
+          dom.codePane.style.flex = '1';
+        } else {
+          const offset = Math.max(220, Math.min(rect.width - 220, e.clientX - rect.left));
+          const pct = (offset / rect.width) * 100;
+          dom.visualPane.style.flex = `0 0 ${pct}%`;
+          dom.codePane.style.flex = '1';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isResizing) {
+          isResizing = false;
+          dom.splitResizer.classList.remove('dragging');
+          dom.visualFrame.style.pointerEvents = 'auto';
+        }
+      });
+
+      // ======================================================================
+      // 11. FILE IMPORT (FILE PICKER, DRAG-AND-DROP, PASTE MODAL, SAMPLE)
+      // ======================================================================
+      function loadDocument(htmlContent, name = 'document.html') {
+        state.fileName = name;
+        state.rawHtml = htmlContent;
+        dom.fileNameBadge.textContent = name;
+        dom.fileNameBadge.title = name;
+        dom.codeEditor.value = htmlContent;
+        updateCodeMetrics();
+        renderVisualCanvas(htmlContent);
+        showToast(`Loaded "${name}"`, 'success');
+      }
+
+      // Standard File Picker
+      document.getElementById('btnOpenFile').addEventListener('click', () => {
+        dom.fileInput.value = '';
+        dom.fileInput.click();
+      });
+
+      dom.fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readHtmlFile(file);
+      });
+
+      function readHtmlFile(file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          loadDocument(ev.target.result, file.name);
+        };
+        reader.onerror = () => {
+          showToast('Unable to read file. Try Paste HTML instead.', 'danger');
+        };
+        reader.readAsText(file);
+      }
+
+      // Global Drag-and-Drop File onto Browser Window
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+          e.preventDefault();
+          dragCounter++;
+          dom.fileDropOverlay.classList.add('visible');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) {
+          dragCounter--;
+          if (dragCounter <= 0) {
+            dragCounter = 0;
+            dom.fileDropOverlay.classList.remove('visible');
+          }
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          e.preventDefault();
+          dragCounter = 0;
+          dom.fileDropOverlay.classList.remove('visible');
+          const file = e.dataTransfer.files[0];
+          readHtmlFile(file);
+        }
+      });
+
+      // Paste Raw HTML Modal
+      document.getElementById('btnPasteModal').addEventListener('click', () => {
+        dom.pasteTextarea.value = dom.codeEditor.value;
+        dom.pasteModal.classList.add('open');
+        setTimeout(() => dom.pasteTextarea.focus(), 50);
+      });
+
+      function closePasteModal() {
+        dom.pasteModal.classList.remove('open');
+      }
+
+      document.getElementById('btnClosePasteModal').addEventListener('click', closePasteModal);
+      document.getElementById('btnCancelPaste').addEventListener('click', closePasteModal);
+
+      document.getElementById('btnConfirmPaste').addEventListener('click', () => {
+        const pasted = dom.pasteTextarea.value;
+        if (!pasted.trim()) {
+          showToast('Please paste some HTML code first', 'warning');
+          return;
+        }
+        loadDocument(pasted, 'pasted-document.html');
+        closePasteModal();
+      });
+
+      // Load Sample Button
+      document.getElementById('btnLoadSample').addEventListener('click', () => {
+        loadDocument(SAMPLE_HTML, 'sample-page.html');
+      });
+
+      // Format HTML Button
+      document.getElementById('btnFormatCode').addEventListener('click', () => {
+        const formatted = formatHtmlString(dom.codeEditor.value);
+        dom.codeEditor.value = formatted;
+        state.rawHtml = formatted;
+        updateCodeMetrics();
+        renderVisualCanvas(formatted);
+        showToast('HTML source formatted', 'success');
+      });
+
+      // Dismiss helper strip
+      document.getElementById('btnDismissStrip').addEventListener('click', () => {
+        document.getElementById('dropStrip').style.display = 'none';
+      });
+
+      // ======================================================================
+      // 12. EXPORT & SAVE (COPY TO CLIPBOARD, BLOB DOWNLOAD, NEW TAB PREVIEW)
+      // ======================================================================
+      document.getElementById('btnCopyHtml').addEventListener('click', () => {
+        const finalHtml = dom.codeEditor.value;
+        // Fallback textarea copy compatible with strict iFrames & locked-down browsers
+        const temp = document.createElement('textarea');
+        temp.value = finalHtml;
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+        document.body.removeChild(temp);
+
+        if (copied) {
+          showToast('Full HTML copied to clipboard! Paste into email, Drive, or Notes.', 'success');
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(finalHtml).then(() => {
+            showToast('Full HTML copied to clipboard!', 'success');
+          }).catch(() => {
+            showToast('Select all in Code Pane (Ctrl/Cmd+A) and copy manually.', 'warning');
+          });
+        }
+      });
+
+      function downloadHtmlFile() {
+        try {
+          const finalHtml = dom.codeEditor.value;
+          const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = state.fileName.endsWith('.html') || state.fileName.endsWith('.htm')
+            ? state.fileName
+            : `${state.fileName}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Downloading "${a.download}"...`, 'success');
+        } catch (err) {
+          showToast('Download blocked by browser policy — use "Copy HTML" instead!', 'warning');
+        }
+      }
+
+      document.getElementById('btnDownloadHtml').addEventListener('click', downloadHtmlFile);
+
+      // Open Clean Preview in New Browser Tab
+      document.getElementById('btnNewTab').addEventListener('click', () => {
+        const finalHtml = dom.codeEditor.value;
+        const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank');
+        if (!win) {
+          showToast('Pop-up blocked by browser — allow pop-ups or use Split View.', 'warning');
+        }
+      });
+
+      // Light / Dark Theme Toggle
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        document.body.classList.toggle('light-theme');
+      });
+
+      // ======================================================================
+      // 13. INITIALIZE ON WINDOW LOAD
+      // ======================================================================
+      window.addEventListener('load', () => {
+        loadDocument(SAMPLE_HTML, 'sample-page.html');
+      });
+    })();
+  </script>
 </body>
 </html>
